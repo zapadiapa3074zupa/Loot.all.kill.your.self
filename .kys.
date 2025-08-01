@@ -1,0 +1,50 @@
+local UserInputService = game:GetService("UserInputService")
+local ScreenGui = Instance.new("ScreenGui")
+local Button = Instance.new("TextButton")
+
+ScreenGui.Parent = game.CoreGui
+
+Button.Size = UDim2.new(0, 30, 0, 30) -- Set size to 30x30
+Button.Position = UDim2.new(0.5, -15, 0.5, -15) -- Center of the screen with adjusted position for size
+Button.AnchorPoint = Vector2.new(0.5, 0.5) -- Center the button's anchor point
+Button.Text = "Click"
+Button.Parent = ScreenGui
+
+local dragging, dragInput, dragStart, startPos
+
+local function update(input)
+    local delta = input.Position - dragStart
+    Button.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+Button.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Button.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+Button.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        update(input)
+    end
+end)
+
+Button.TouchTap:Connect(function()
+    for i = 1, 25 do
+        game:GetService("Players").LocalPlayer:FindFirstChild("TCP"):FireServer(12, i, true)
+    end
+end)
